@@ -1,0 +1,31 @@
+
+#Installing MongoDB
+
+brew tap mongodb/brew
+brew install mongodb-community
+brew services start mongodb-community
+
+# Starting MongoDB
+
+brew services start mongodb-community
+
+# Drop a collection
+
+db.users.drop()
+
+# Find all users
+
+db.users.find({})
+
+# Inserting mongodb data
+
+db.users.drop()
+
+db.users.insert({"email":"stevenmb2@gmail.com","password":"password","name":"Steve","status":"active","lastLogin":"2020-03-15 00:00:00","maidenName":"Kratochville","petName":"Smokey","favoriteFood":"cherryPie"})
+db.users.insert({"email":"mariaburnsre@gmail.com","password":"password","name":"Maria","status":"active","lastLogin":"2020-02-12 00:00:00","maidenName":"Kratochville","petName":"Smokey","favoriteFood":"cherryPie"})
+
+db.utilities.drop()
+
+db.utilities.insert({"gas":22.22,"electric":34.56,"water":55.55})
+
+
