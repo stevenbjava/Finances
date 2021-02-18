@@ -7,7 +7,8 @@ import Housing from "./Housing";
 import Auto from "./Auto";
 import Utilities from "./Utilities";
 import Banking from "./Banking";
-import Misc from "./Misc";
+import Food from "./Food";
+import Taxes from "./Taxes";
 import Summary from "./Summary";
 import Users from "./Users";
 import UserContext from "../context/UserContext";
@@ -39,7 +40,8 @@ const Main = () => {
             <Auto path="/auto" />
             <Utilities path="/utilities" />
             <Banking path="/banking" />
-            <Misc path="/misc" />
+            <Food path="/food" />
+            <Taxes path="/taxes" />
             <Summary path="/summary" />
             <Users path="/users" />
           </Router>

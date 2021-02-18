@@ -75,8 +75,13 @@ const NavBar = () => {
               </Link>
             </li>
             <li className={liStyle}>
-              <Link className={liaStyle} to="/misc">
-                Misc
+              <Link className={liaStyle} to="/taxes">
+                Taxes
+              </Link>
+            </li>
+            <li className={liStyle}>
+              <Link className={liaStyle} to="/food">
+                Food
               </Link>
             </li>
             <li className={liStyle}>

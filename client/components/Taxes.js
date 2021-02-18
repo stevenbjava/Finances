@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 
-const Misc = () => {
+const Taxes = () => {
   return (
     <div>
-      <h2>Misc</h2>
+      <h2>Taxes</h2>
       <br />
       <div></div>
     </div>
   );
 };
 
-export default Misc;
+export default Taxes;

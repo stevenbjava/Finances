@@ -4,11 +4,20 @@
     // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
     "configurations": [
+        {
+            "name": "Launch Server",
+            "program": "${workspaceFolder}/server/Server.js",
+            "request": "launch",
+            "skipFiles": [
+                "<node_internals>/**"
+            ],
+            "type": "pwa-node"
+        },
         
         {
+            "name": "Launch Server Nodemon",
             "console": "integratedTerminal",
             "internalConsoleOptions": "neverOpen",
-            "name": "Launch Server",
             "program": "${workspaceFolder}/server/Server.js",
             "request": "launch",
             "restart": true,

@@ -11,24 +11,6 @@ const utilityCollection = (mongoose, dateUtilities, logger) => {
 
   const utilityModel = mongoose.model("utility", utilitySchema);
 
-  const updateLastLogin = (utility, callback) => {
-    utility.lastLogin = dateUtilities.getTodaysDateTime();
-
-    utilityModel
-      .where({ date: utility.date })
-      .updateOne(utility, (err, result) => {
-        if (err) {
-          const message = `Failed to update utility with date: ${utility.date}, error: ${err}`;
-          logger.error(message);
-          return callback(undefined, message);
-        } else {
-          const message = `Successfully updated utility with date: ${utility.date}`;
-          logger.debug(message);
-          return callback(utility, undefined);
-        }
-      });
-  };
-
   const find = (date) => {
     return (callback, value) => {
       utilityModel.findOne({ date: date }, (err, date) => {
