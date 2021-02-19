@@ -1,10 +1,10 @@
-const AutoController = (userParams) => {
+const AutoController = (autoParams) => {
   const {
     autoRouter,
     autoCollection,
     authenticationUtilities,
     parseq,
-  } = userParams;
+  } = autoParams;
 
   autoRouter.get("/find-auto", authenticationUtilities.verify, (req, res) => {
     res.type("application/json");
@@ -35,10 +35,10 @@ const AutoController = (userParams) => {
           res.send({
             isError: true,
             message: err,
-            userArray: [],
+            autoArray: [],
           });
         } else {
-          const autoArray = value.userArray;
+          const autoArray = value.autoArray;
 
           res.send({
             isError: false,

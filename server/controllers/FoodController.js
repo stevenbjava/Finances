@@ -1,10 +1,10 @@
-const FoodController = (userParams) => {
+const FoodController = (foodParams) => {
   const {
     foodRouter,
     foodCollection,
     authenticationUtilities,
     parseq,
-  } = userParams;
+  } = foodParams;
 
   foodRouter.get("/find-food", authenticationUtilities.verify, (req, res) => {
     res.type("application/json");
@@ -35,7 +35,7 @@ const FoodController = (userParams) => {
           res.send({
             isError: true,
             message: err,
-            userArray: [],
+            foodArray: [],
           });
         } else {
           const foodArray = value.foodArray;

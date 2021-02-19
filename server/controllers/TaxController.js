@@ -1,10 +1,10 @@
-const TaxController = (userParams) => {
+const TaxController = (taxParams) => {
   const {
     taxRouter,
     taxCollection,
     authenticationUtilities,
     parseq,
-  } = userParams;
+  } = taxParams;
 
   taxRouter.get("/find-tax", authenticationUtilities.verify, (req, res) => {
     res.type("application/json");
@@ -13,11 +13,11 @@ const TaxController = (userParams) => {
 
     const find = taxCollection.find(date);
 
-    parseq.sequence([find])((userRecord, err) => {
+    parseq.sequence([find])((taxRecord, err) => {
       if (err) {
         res.send(err);
       } else {
-        res.send(userRecord);
+        res.send(taxRecord);
       }
     });
   });
@@ -32,10 +32,10 @@ const TaxController = (userParams) => {
         res.send({
           isError: true,
           message: err,
-          userArray: [],
+          taxArray: [],
         });
       } else {
-        const userArray = value.taxArray;
+        const taxArray = value.taxArray;
 
         res.send({
           isError: false,

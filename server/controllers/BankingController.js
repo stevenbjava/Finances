@@ -1,10 +1,10 @@
-const BankingController = (userParams) => {
+const BankingController = (bankingParams) => {
   const {
     bankingRouter,
     bankingCollection,
     authenticationUtilities,
     parseq,
-  } = userParams;
+  } = bankingParams;
 
   bankingRouter.get(
     "/find-banking",
@@ -39,10 +39,10 @@ const BankingController = (userParams) => {
           res.send({
             isError: true,
             message: err,
-            userArray: [],
+            bankingArray: [],
           });
         } else {
-          const bankingArray = value.userArray;
+          const bankingArray = value.bankingArray;
 
           res.send({
             isError: false,

@@ -1,10 +1,10 @@
-const UtilityController = (userParams) => {
+const UtilityController = (utilityParams) => {
   const {
     utilityRouter,
     utilityCollection,
     authenticationUtilities,
     parseq,
-  } = userParams;
+  } = utilityParams;
 
   utilityRouter.get(
     "/find-utility",
@@ -16,11 +16,11 @@ const UtilityController = (userParams) => {
 
       const find = utilityCollection.find(email);
 
-      parseq.sequence([find])((userRecord, err) => {
+      parseq.sequence([find])((utilityRecord, err) => {
         if (err) {
           res.send(err);
         } else {
-          res.send(userRecord);
+          res.send(utilityRecord);
         }
       });
     }
@@ -39,14 +39,14 @@ const UtilityController = (userParams) => {
           res.send({
             isError: true,
             message: err,
-            userArray: [],
+            utilityArray: [],
           });
         } else {
-          const userArray = value.userArray;
+          const utilityArray = value.utilityArray;
 
           res.send({
             isError: false,
-            userArray: userArray,
+            utilityArray: utilityArray,
           });
         }
       });

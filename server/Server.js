@@ -24,11 +24,21 @@ import DateUtilities from "./utilities/DateUtilities.js";
 
 // MongoDB Database Collections
 
+import AutoCollection from "./collections/AutoCollection.js";
+import BankingCollection from "./collections/BankingCollection.js";
+import FoodCollection from "./collections/FoodCollection.js";
+import HousingCollection from "./collections/HousingCollection.js";
+import TaxCollection from "./collections/TaxCollection.js";
 import UserCollection from "./collections/UserCollection.js";
 import UtilityCollection from "./collections/UtilityCollection.js";
 
 // Controllers
 
+import AutoController from "./controllers/AutoController.js";
+import BankingController from "./controllers/BankingController.js";
+import FoodController from "./controllers/FoodController.js";
+import HousingController from "./controllers/HousingController.js";
+import TaxController from "./controllers/TaxController.js";
 import UserController from "./controllers/UserController.js";
 import UtilityController from "./controllers/UtilityController.js";
 
@@ -79,15 +89,6 @@ mongoose.connect(
   { useNewUrlParser: true, useUnifiedTopology: true }
 );
 
-const userCollection = UserCollection(
-  mongoose,
-  dateUtilities,
-  authenticationUtilities,
-  logger
-);
-
-const utilityCollection = UtilityCollection(mongoose, dateUtilities, logger);
-
 app.set("port", Configuration.port);
 
 const __filename = fileURLToPath(import.meta.url);
@@ -102,11 +103,36 @@ app.use(
   })
 ); // to support URL-encoded bodies
 
+// Database
+
+const autoCollection = AutoCollection(mongoose, dateUtilities, logger);
+const bankingCollection = BankingCollection(mongoose, dateUtilities, logger);
+const foodCollection = FoodCollection(mongoose, dateUtilities, logger);
+const housingCollection = HousingCollection(mongoose, dateUtilities, logger);
+const taxCollection = TaxCollection(mongoose, dateUtilities, logger);
+const userCollection = UserCollection(
+  mongoose,
+  dateUtilities,
+  authenticationUtilities,
+  logger
+);
+const utilityCollection = UtilityCollection(mongoose, dateUtilities, logger);
+
 // Routers
 
+const autoRouter = express.Router();
+const bankingRouter = express.Router();
+const foodRouter = express.Router();
+const housingRouter = express.Router();
+const taxRouter = express.Router();
 const userRouter = express.Router();
 const utilityRouter = express.Router();
 
+app.use(autoRouter);
+app.use(bankingRouter);
+app.use(foodRouter);
+app.use(housingRouter);
+app.use(taxRouter);
 app.use(userRouter);
 app.use(utilityRouter);
 
@@ -120,6 +146,51 @@ http.createServer(app).listen(Configuration.port, () => {
 });
 
 // Controllers
+
+const autoParams = {
+  autoRouter,
+  autoCollection,
+  authenticationUtilities,
+  parseq,
+};
+
+AutoController(autoParams);
+
+const bankingParams = {
+  bankingRouter,
+  bankingCollection,
+  authenticationUtilities,
+  parseq,
+};
+
+BankingController(bankingParams);
+
+const foodParams = {
+  foodRouter,
+  foodCollection,
+  authenticationUtilities,
+  parseq,
+};
+
+FoodController(foodParams);
+
+const housingParams = {
+  housingRouter,
+  housingCollection,
+  authenticationUtilities,
+  parseq,
+};
+
+HousingController(housingParams);
+
+const taxParams = {
+  taxRouter,
+  taxCollection,
+  authenticationUtilities,
+  parseq,
+};
+
+TaxController(taxParams);
 
 const userParams = {
   userRouter,

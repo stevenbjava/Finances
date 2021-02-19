@@ -1,10 +1,10 @@
-const HousingController = (userParams) => {
+const HousingController = (housingParams) => {
   const {
     housingRouter,
     housingCollection,
     authenticationUtilities,
     parseq,
-  } = userParams;
+  } = housingParams;
 
   housingRouter.get(
     "/find-housing",
@@ -39,10 +39,10 @@ const HousingController = (userParams) => {
           res.send({
             isError: true,
             message: err,
-            userArray: [],
+            housingArray: [],
           });
         } else {
-          const HousingArray = value.userArray;
+          const HousingArray = value.housingArray;
 
           res.send({
             isError: false,
