@@ -1,7 +1,8 @@
 import React, { useContext, useState } from "react";
-import Button from "./Button";
 import { navigate } from "@reach/router";
 import Spinner from "./Spinner";
+import TextField from "@material-ui/core/TextField";
+import Button from "@material-ui/core/Button";
 import UserContext from "../context/UserContext";
 import UserService from "../services/UserService";
 
@@ -9,6 +10,8 @@ const Login = () => {
   const [user, setUser] = useContext(UserContext);
   const [message, setMessage] = useState("");
   const [isSpinnerDisplayed, setIsSpinnerDisplayed] = useState(false);
+
+  const userService = UserService();
 
   const clearLoginPage = () => {
     setIsSpinnerDisplayed(false);
@@ -23,8 +26,6 @@ const Login = () => {
 
     setMessage("");
   };
-
-  const userService = UserService();
 
   const login = () => {
     userService
@@ -58,116 +59,93 @@ const Login = () => {
 
   return (
     <div>
-      <Spinner isDisplayed={isSpinnerDisplayed} />
-      <table border="0" cellPadding="0" cellSpacing="0">
-        <tbody>
-          <tr>
-            <td> &nbsp; </td>
-            <td className="login-table-data">
-              <h3> Log In </h3>
-            </td>
-          </tr>
-          <tr>
-            <td className="login-table-data">
-              <span id="login-label"> Email: </span>
-            </td>
-            <td className="login-table-data">
-              <input
-                id="user-email-value"
-                className="entry-value"
-                type="text"
-                size="40"
-                onChange={(event) => {
-                  setUser({
-                    name: user.name,
-                    email: event.target.value,
-                    password: user.password,
-                    loggedIn: user.loggedIn,
-                    lastLogin: user.lastLogin,
-                  });
-                }}
-                onClick={() => {
-                  setUser({
-                    name: "",
-                    email: "",
-                    password: user.password,
-                    loggedIn: false,
-                    lastLogin: "",
-                  });
+      <div>
+        <Spinner isDisplayed={isSpinnerDisplayed} />
+        <div>
+          <h3> Log In </h3>
+          <div>
+            <TextField
+              id="email"
+              label="Email"
+              type="search"
+              variant="outlined"
+              onChange={(event) => {
+                setUser({
+                  name: user.name,
+                  email: event.target.value,
+                  password: user.password,
+                  loggedIn: user.loggedIn,
+                  lastLogin: user.lastLogin,
+                });
+              }}
+              onClick={() => {
+                setUser({
+                  name: "",
+                  email: "",
+                  password: user.password,
+                  loggedIn: false,
+                  lastLogin: "",
+                });
 
-                  setMessage("");
-                }}
-                value={user.email}
-              />
-            </td>
-          </tr>
-          <tr>
-            <td className="login-table-data">
-              <span id="password-label"> Password: </span>
-            </td>
-            <td className="login-table-data">
-              <input
-                id="password-value"
-                className="entry-value"
-                type="password"
-                size="40"
-                onChange={(event) => {
-                  setUser({
-                    name: user.name,
-                    email: user.email,
-                    password: event.target.value,
-                    loggedIn: user.loggedIn,
-                    lastLogin: user.lastLogin,
-                  });
-                }}
-                onClick={() => {
-                  setUser({
-                    name: user.name,
-                    email: user.email,
-                    password: "",
-                    loggedIn: user.loggedIn,
-                    lastLogin: user.lastLogin,
-                  });
+                setMessage("");
+              }}
+              value={user.email}
+            />
+          </div>
+          <br />
+          <div>
+            <TextField
+              id="password"
+              label="Password"
+              type="password"
+              variant="outlined"
+              onChange={(event) => {
+                setUser({
+                  name: user.name,
+                  email: user.email,
+                  password: event.target.value,
+                  loggedIn: user.loggedIn,
+                  lastLogin: user.lastLogin,
+                });
+              }}
+              onClick={() => {
+                setUser({
+                  name: user.name,
+                  email: user.email,
+                  password: "",
+                  loggedIn: user.loggedIn,
+                  lastLogin: user.lastLogin,
+                });
 
-                  setMessage("");
-                }}
-                value={user.password}
-              />
-            </td>
-          </tr>
-        </tbody>
-      </table>
+                setMessage("");
+              }}
+              value={user.password}
+            />
+          </div>
+        </div>
+        <br />
+        <br />
+        <div>
+          <Button variant="contained" color="primary" onClick={login}>
+            Login
+          </Button>
+          &nbsp;&nbsp;
+          <Button variant="contained" color="default" onClick={clearLoginPage}>
+            Clear
+          </Button>
+        </div>
+      </div>
       <br />
-      <table>
-        <tbody>
-          <tr>
-            <td> &nbsp; </td>
-            <td>
-              <Button name="Login" type="primary" handler={login} />
-            </td>
-            <td>
-              <Button name="Clear" type="info" handler={clearLoginPage} />
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <br />
-      <table>
-        <tbody>
-          <tr>
-            <td>
-              <span
-                style={{
-                  color: "maroon",
-                  fontSize: "20px",
-                }}
-              >
-                {message}
-              </span>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div>
+        <span
+          style={{
+            color: "maroon",
+            fontSize: "20px",
+          }}
+        >
+          {message}
+        </span>
+      </div>
     </div>
   );
 };

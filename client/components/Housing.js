@@ -6,8 +6,13 @@ import RadioGroup from "@material-ui/core/RadioGroup";
 import FormControlLabel from "@material-ui/core/FormControlLabel";
 import FormControl from "@material-ui/core/FormControl";
 import FormLabel from "@material-ui/core/FormLabel";
+import Styles from "../utilities/Styles";
 
 const Housing = () => {
+  const styles = Styles();
+
+  const classes = styles.useStyles();
+
   const [value, setValue] = useState("own");
 
   const handleChange = (event) => {
@@ -34,6 +39,19 @@ const Housing = () => {
     <div>
       <h2>Housing</h2>
       <br />
+      <div>
+        <TextField
+          id="date"
+          label="Date"
+          type="date"
+          defaultValue="2017-05-24T10:30"
+          className={classes.textField}
+          InputLabelProps={{
+            shrink: true,
+          }}
+        />
+      </div>
+      <br />
       <FormControl component="fieldset">
         <FormLabel component="legend">Type</FormLabel>
         <RadioGroup
@@ -54,6 +72,15 @@ const Housing = () => {
             <TextField
               id="mortgage"
               label="Mortgage"
+              type="search"
+              variant="outlined"
+            />
+          </div>
+          <br />
+          <div>
+            <TextField
+              id="home-owners-insurance"
+              label="Home Owners Insurance"
               type="search"
               variant="outlined"
             />

@@ -1,4 +1,8 @@
 import React, { useState } from "react";
+import { navigate } from "@reach/router";
+import TextField from "@material-ui/core/TextField";
+import Button from "@material-ui/core/Button";
+import Styles from "../utilities/Styles";
 
 const SignUp = () => {
   const [maidenName, setMaidenName] = useState("");
@@ -28,7 +32,7 @@ const SignUp = () => {
   };
 
   const submitHandler = (event) => {
-    alert("Submitted");
+    navigate("/login");
   };
 
   return (
@@ -36,34 +40,60 @@ const SignUp = () => {
       <h2>Sign Up</h2>
       <br />
       <div>
-        <div>
-          <span>Mother's Maiden Name:</span>&nbsp;&nbsp;
-          <input type="text" onChange={maidenNameHandler} />
-        </div>
-        <br />
-        <div>
-          <span>Pet's Name:</span>&nbsp;&nbsp;
-          <input type="text" onChange={petNameHandler} />
-        </div>
-        <br />
-        <div>
-          <span>Favorite Food:</span>&nbsp;&nbsp;
-          <input type="text" onChange={favoriteFoodHandler} />
-        </div>
-        <br />
-        <div>
-          <span>Password:</span>&nbsp;&nbsp;
-          <input type="text" onChange={passwordHandler} />
-        </div>
-        <br />
-        <div>
-          <span>Re-Enter Password:</span>&nbsp;&nbsp;
-          <input type="text" onChange={reenteredPasswordHandler} />
-        </div>
+        <TextField
+          id="mothers-maiden-name"
+          label="Mother's Maiden Name"
+          type="search"
+          variant="outlined"
+          onChange={maidenNameHandler}
+        />
       </div>
       <br />
       <div>
-        <button onClick={submitHandler}>Submit</button>
+        <TextField
+          id="pets-name"
+          label="Pet's Name"
+          type="search"
+          variant="outlined"
+          onChange={petNameHandler}
+        />
+      </div>
+      <br />
+      <div>
+        <TextField
+          id="favorite-food"
+          label="Favorite Food"
+          type="search"
+          variant="outlined"
+          onChange={favoriteFoodHandler}
+        />
+      </div>
+      <br />
+      <div>
+        <TextField
+          id="password"
+          label="Password"
+          type="search"
+          variant="outlined"
+          nChange={passwordHandler}
+        />
+      </div>
+      <br />
+      <div>
+        <TextField
+          id="reenter-password"
+          label="Reenter Password"
+          type="search"
+          variant="outlined"
+          onChange={reenteredPasswordHandler}
+        />
+      </div>
+      <br />
+      <br />
+      <div>
+        <Button variant="contained" color="primary" onClick={submitHandler}>
+          Submit
+        </Button>
       </div>
     </div>
   );
