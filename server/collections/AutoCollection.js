@@ -1,4 +1,4 @@
-const AutoCollection = (mongoose, dateUtilities, logger) => {
+const AutoCollection = (mongoose, dateUtilities) => {
   const Schema = mongoose.Schema;
 
   const autoSchema = new Schema({
@@ -9,94 +9,50 @@ const AutoCollection = (mongoose, dateUtilities, logger) => {
 
   const autoModel = mongoose.model("auto", autoSchema);
 
-  const find = (date) => {
-    return (callback, value) => {
-      autoModel.findOne({ date: date }, (err, date) => {
-        if (err) {
-          logger.error(`Error: ${err}`);
+  const find = async (date) => {
+    let message;
 
-          return callback(undefined, err);
-        } else {
-          if (date) {
-            logger.debug(`Found auto with date: ${auto.date}`);
-            return callback(auto, undefined);
-          } else {
-            const message = `Failed to find auto with date: ${date}`;
-            logger.debug(message);
-            return callback(undefined, message);
-          }
-        }
-      });
-    };
+    const auto = await autoModel.find({ date: date }).lean.exec();
+
+    if (auto) {
+      message = `Found auto with date: ${auto.date}`;
+    } else {
+      message = `Failed to find auto with date: ${date}`;
+    }
+
+    return { auto, message };
   };
 
-  const findAll = () => {
-    return (callback, value) => {
-      autoModel.where({}).find((err, autoArray) => {
-        if (err) {
-          logger.error(`Error: ${err}`);
-          return callback(undefined, err);
-        } else {
-          logger.debug(`Found all auto records`);
+  const findAll = async () => {
+    const autoArray = await autoModel.find({}).lean.exec();
 
-          if (value === undefined) {
-            value = {};
-          }
+    const message = `Found all auto records`;
 
-          value.autoArray = autoArray;
-
-          return callback(value, undefined);
-        }
-      });
-    };
+    return { autoArray, message };
   };
 
-  const create = (auto) => {
-    return (callback, value) => {
-      autoModel(auto).save((err) => {
-        if (err) {
-          const message = `Failed to create auto with date: ${auto.date}, error: ${err}`;
-          logger.error(message);
-          return callback(undefined, message);
-        } else {
-          const message = `Successfully created auto with date: ${auto.date}`;
-          logger.debug(message);
-          return callback(message, undefined);
-        }
-      });
-    };
+  const create = async (auto) => {
+    await autoModel(auto).save();
+
+    const message = `Successfully created auto with date: ${auto.date}`;
+
+    return message;
   };
 
-  const update = (auto) => {
-    return (callback, value) => {
-      autoModel.where({ date: auto.date }).updateOne(auto, (err, result) => {
-        if (err) {
-          const message = `Failed to update auto with date: ${auto.date}, error: ${err}`;
-          logger.error(message);
-          return callback(undefined, message);
-        } else {
-          const message = `Successfully updated auto with date: ${auto.date}`;
-          logger.debug(message);
-          return callback(message, undefined);
-        }
-      });
-    };
+  const update = async (auto) => {
+    await autoModel.where({ date: auto.date }).updateOne(auto, (err, result));
+
+    const message = `Successfully updated auto record with date: ${auto.date}`;
+
+    return message;
   };
 
-  const remove = (date) => {
-    return (callback, value) => {
-      autoModel.remove({ date: date }, (err, result) => {
-        if (err) {
-          const message = `Failed to remove auto with date: ${date}, error: ${err}`;
-          logger.error(message);
-          return callback(undefined, err);
-        } else {
-          const message = `Successfully deleted auto with date: ${date}`;
-          logger.debug(message);
-          return callback(message, undefined);
-        }
-      });
-    };
+  const remove = async (date) => {
+    await autoModel.remove({ date: date });
+
+    const message = `Successfully deleted auto record with date: ${date}`;
+
+    return message;
   };
 
   return Object.freeze({

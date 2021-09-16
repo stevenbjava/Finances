@@ -1,4 +1,4 @@
-const utilityCollection = (mongoose, dateUtilities, logger) => {
+const utilityCollection = (mongoose, dateUtilities) => {
   const Schema = mongoose.Schema;
 
   const utilitySchema = new Schema({
@@ -11,96 +11,52 @@ const utilityCollection = (mongoose, dateUtilities, logger) => {
 
   const utilityModel = mongoose.model("utility", utilitySchema);
 
-  const find = (date) => {
-    return (callback, value) => {
-      utilityModel.findOne({ date: date }, (err, date) => {
-        if (err) {
-          logger.error(`Error: ${err}`);
+  const find = async (date) => {
+    let message;
 
-          return callback(undefined, err);
-        } else {
-          if (date) {
-            logger.debug(`Found utility with date: ${utility.date}`);
-            return callback(utility, undefined);
-          } else {
-            const message = `Failed to find utility with date: ${date}`;
-            logger.debug(message);
-            return callback(undefined, message);
-          }
-        }
-      });
-    };
+    const utility = await utilityModel.find({ date: date }).lean.exec();
+
+    if (utility) {
+      message = `Found utility with date: ${utility.date}`;
+    } else {
+      message = `Failed to find utility with date: ${date}`;
+    }
+
+    return { utility, message };
   };
 
-  const findAll = () => {
-    return (callback, value) => {
-      utilityModel.where({}).find((err, utilityArray) => {
-        if (err) {
-          logger.error(`Error: ${err}`);
-          return callback(undefined, err);
-        } else {
-          logger.debug(`Found all utilities`);
+  const findAll = async () => {
+    const utilityArray = await utilityModel.find({}).lean.exec();
 
-          if (value === undefined) {
-            value = {};
-          }
+    const message = `Found all utility records`;
 
-          value.utilityArray = utilityArray;
-
-          return callback(value, undefined);
-        }
-      });
-    };
+    return { utilityArray, message };
   };
 
-  const create = (utility) => {
-    return (callback, value) => {
-      utilityModel(utility).save((err) => {
-        if (err) {
-          const message = `Failed to create utility with date: ${utility.date}, error: ${err}`;
-          logger.error(message);
-          return callback(undefined, message);
-        } else {
-          const message = `Successfully created utility with date: ${utility.date}`;
-          logger.debug(message);
-          return callback(message, undefined);
-        }
-      });
-    };
+  const create = async (utility) => {
+    await utilityModel(utility).save();
+
+    const message = `Successfully created utility with date: ${utility.date}`;
+
+    return message;
   };
 
-  const update = (utility) => {
-    return (callback, value) => {
-      utilityModel
-        .where({ date: utility.date })
-        .updateOne(utility, (err, result) => {
-          if (err) {
-            const message = `Failed to update utility with date: ${utility.date}, error: ${err}`;
-            logger.error(message);
-            return callback(undefined, message);
-          } else {
-            const message = `Successfully updated utility with date: ${utility.date}`;
-            logger.debug(message);
-            return callback(message, undefined);
-          }
-        });
-    };
+  const update = async (utility) => {
+    await utilityModel
+      .where({ date: utility.date })
+      .updateOne(utility, (err, result));
+
+    const message = `Successfully updated utility record with date: ${utility.date}`;
+
+    return message;
   };
 
-  const remove = (date) => {
-    return (callback, value) => {
-      utilityModel.remove({ date: date }, (err, result) => {
-        if (err) {
-          const message = `Failed to remove utility with date: ${date}, error: ${err}`;
-          logger.error(message);
-          return callback(undefined, err);
-        } else {
-          const message = `Successfully deleted utility with date: ${date}`;
-          logger.debug(message);
-          return callback(message, undefined);
-        }
-      });
-    };
+  const remove = async (date) => {
+    await utilityModel.remove({ date: date });
+
+    const message = `Successfully deleted utility record with date: ${date}`;
+
+    return message;
   };
 
   return Object.freeze({

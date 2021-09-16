@@ -3,128 +3,132 @@ const FoodController = (foodParams) => {
     foodRouter,
     foodCollection,
     authenticationUtilities,
-    parseq,
+    logger,
   } = foodParams;
 
-  foodRouter.get("/find-food", authenticationUtilities.verify, (req, res) => {
-    res.type("application/json");
+  foodRouter.get(
+    "/find-food",
+    authenticationUtilities.verify,
+    async (req, res) => {
+      res.type("application/json");
 
-    const date = req.query.date;
+      const date = req.query.date;
 
-    const find = foodCollection.find(date);
+      try {
+        const food = await foodCollection.find(date);
 
-    parseq.sequence([find])((FoodRecord, err) => {
-      if (err) {
+        res.send(food);
+      } catch (err) {
         res.send(err);
-      } else {
-        res.send(FoodRecord);
       }
-    });
-  });
+    }
+  );
 
   foodRouter.get(
     "/find-all-food",
     authenticationUtilities.verify,
-    (req, res) => {
+    async (req, res) => {
       res.type("application/json");
 
-      const findAll = foodCollection.findAll();
+      try {
+        const { foodArray, message } = await foodCollection.findAll();
 
-      parseq.sequence([findAll])((value, err) => {
-        if (err) {
-          res.send({
-            isError: true,
-            message: err,
-            foodArray: [],
-          });
-        } else {
-          const foodArray = value.foodArray;
+        logger.debug(message);
 
-          res.send({
-            isError: false,
-            foodArray: foodArray,
-          });
-        }
-      });
+        res.send({
+          isError: false,
+          foodArray: foodArray,
+        });
+      } catch (err) {
+        res.send({
+          isError: true,
+          message: err,
+          foodArray: [],
+        });
+      }
     }
   );
 
-  foodRouter.post("/add-food", authenticationUtilities.verify, (req, res) => {
-    res.type("application/json");
+  foodRouter.post(
+    "/add-food",
+    authenticationUtilities.verify,
+    async (req, res) => {
+      res.type("application/json");
 
-    const date = req.body.date;
-    const groceries = req.body.groceries;
-    const restaurant = req.body.restaurant;
+      const { date, groceries, restaurant } = req.body;
 
-    const create = foodCollection.create({
-      date,
-      groceries,
-      restaurant,
-    });
+      try {
+        const message = await foodCollection.create({
+          date,
+          groceries,
+          restaurant,
+        });
 
-    parseq.sequence([create])((message, err) => {
-      if (err) {
+        logger.debug(message);
+
+        res.send({
+          isError: false,
+        });
+      } catch (err) {
         res.send({
           isError: true,
           message: err,
         });
-      } else {
+      }
+    }
+  );
+
+  foodRouter.put(
+    "/update-food",
+    authenticationUtilities.verify,
+    async (req, res) => {
+      res.type("application/json");
+
+      const { date, groceries, restaurant } = req.body;
+
+      try {
+        const message = await foodCollection.update({
+          date,
+          groceries,
+          restaurant,
+        });
+
+        logger.debug(message);
+
         res.send({
           isError: false,
         });
-      }
-    });
-  });
-
-  foodRouter.put("/update-food", authenticationUtilities.verify, (req, res) => {
-    res.type("application/json");
-
-    const date = req.body.date;
-    const groceries = req.body.groceries;
-    const restaurant = req.body.restaurant;
-
-    const update = foodCollection.update({
-      date,
-      groceries,
-      restaurant,
-    });
-
-    parseq.sequence([update])((message, err) => {
-      if (err) {
+      } catch (err) {
         res.send({
           isError: true,
           message: err,
         });
-      } else {
-        res.send({
-          isError: false,
-        });
       }
-    });
-  });
+    }
+  );
 
   foodRouter.delete(
     "/delete-food",
     authenticationUtilities.verify,
-    (req, res) => {
+    async (req, res) => {
       res.type("application/json");
 
       const date = req.body.date;
 
-      const remove = foodCollection.remove(date);
+      try {
+        const message = await foodCollection.remove(date);
 
-      parseq.sequence([remove])((message, err) => {
-        if (err) {
-          res.send({
-            isError: true,
-            message: err,
-          });
-        } else {
-          res.send({
-            isError: false,
-          });
-        }
-      });
+        logger.debug(message);
+
+        res.send({
+          isError: false,
+        });
+      } catch (err) {
+        res.send({
+          isError: true,
+          message: err,
+        });
+      }
     }
   );
 };

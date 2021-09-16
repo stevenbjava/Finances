@@ -3,128 +3,134 @@ const TaxController = (taxParams) => {
     taxRouter,
     taxCollection,
     authenticationUtilities,
-    parseq,
+    logger,
   } = taxParams;
 
-  taxRouter.get("/find-tax", authenticationUtilities.verify, (req, res) => {
-    res.type("application/json");
+  taxRouter.get(
+    "/find-tax",
+    authenticationUtilities.verify,
+    async (req, res) => {
+      res.type("application/json");
 
-    const date = req.query.date;
+      const date = req.query.date;
 
-    const find = taxCollection.find(date);
+      try {
+        const tax = await taxCollection.find(date);
 
-    parseq.sequence([find])((taxRecord, err) => {
-      if (err) {
+        res.send(tax);
+      } catch (err) {
         res.send(err);
-      } else {
-        res.send(taxRecord);
       }
-    });
-  });
+    }
+  );
 
-  taxRouter.get("/find-all-tax", authenticationUtilities.verify, (req, res) => {
-    res.type("application/json");
+  taxRouter.get(
+    "/find-all-tax",
+    authenticationUtilities.verify,
+    async (req, res) => {
+      res.type("application/json");
 
-    const findAll = taxCollection.findAll();
+      try {
+        const { taxArray, message } = await taxCollection.findAll();
 
-    parseq.sequence([findAll])((value, err) => {
-      if (err) {
-        res.send({
-          isError: true,
-          message: err,
-          taxArray: [],
-        });
-      } else {
-        const taxArray = value.taxArray;
+        logger.debug(message);
 
         res.send({
           isError: false,
           taxArray: taxArray,
         });
+      } catch (err) {
+        res.send({
+          isError: true,
+          message: err,
+          taxArray: [],
+        });
       }
-    });
-  });
+    }
+  );
 
-  taxRouter.post("/add-tax", authenticationUtilities.verify, (req, res) => {
-    res.type("application/json");
+  taxRouter.post(
+    "/add-tax",
+    authenticationUtilities.verify,
+    async (req, res) => {
+      res.type("application/json");
 
-    const date = req.body.date;
-    const federalIncome = req.body.federalIncome;
-    const stateIncome = req.body.stateIncome;
-    const property = req.body.property;
+      const { date, federalIncome, stateIncome, property } = req.body;
 
-    const create = taxCollection.create({
-      date,
-      federalIncome,
-      stateIncome,
-      property,
-    });
+      try {
+        const message = await taxCollection.create({
+          date,
+          federalIncome,
+          stateIncome,
+          property,
+        });
 
-    parseq.sequence([create])((message, err) => {
-      if (err) {
+        logger.debug(message);
+
+        res.send({
+          isError: false,
+        });
+      } catch (err) {
         res.send({
           isError: true,
           message: err,
         });
-      } else {
+      }
+    }
+  );
+
+  taxRouter.put(
+    "/update-tax",
+    authenticationUtilities.verify,
+    async (req, res) => {
+      res.type("application/json");
+
+      const { date, federalIncome, stateIncome, property } = req.body;
+
+      try {
+        const message = await taxCollection.update({
+          date,
+          federalIncome,
+          stateIncome,
+          property,
+        });
+
+        logger.debug(message);
+
         res.send({
           isError: false,
         });
-      }
-    });
-  });
-
-  taxRouter.put("/update-tax", authenticationUtilities.verify, (req, res) => {
-    res.type("application/json");
-
-    const date = req.body.date;
-    const federalIncome = req.body.federalIncome;
-    const stateIncome = req.body.stateIncome;
-    const property = req.body.property;
-
-    const update = taxCollection.update({
-      date,
-      federalIncome,
-      stateIncome,
-      property,
-    });
-
-    parseq.sequence([update])((message, err) => {
-      if (err) {
+      } catch (err) {
         res.send({
           isError: true,
           message: err,
         });
-      } else {
-        res.send({
-          isError: false,
-        });
       }
-    });
-  });
+    }
+  );
 
   taxRouter.delete(
     "/delete-tax",
     authenticationUtilities.verify,
-    (req, res) => {
+    async (req, res) => {
       res.type("application/json");
 
       const date = req.body.date;
 
-      const remove = taxCollection.remove(date);
+      try {
+        const message = await taxCollection.remove(date);
 
-      parseq.sequence([remove])((message, err) => {
-        if (err) {
-          res.send({
-            isError: true,
-            message: err,
-          });
-        } else {
-          res.send({
-            isError: false,
-          });
-        }
-      });
+        logger.debug(message);
+
+        res.send({
+          isError: false,
+        });
+      } catch (err) {
+        res.send({
+          isError: true,
+          message: err,
+        });
+      }
     }
   );
 };

@@ -3,144 +3,134 @@ const HousingController = (housingParams) => {
     housingRouter,
     housingCollection,
     authenticationUtilities,
-    parseq,
+    logger,
   } = housingParams;
 
   housingRouter.get(
     "/find-housing",
     authenticationUtilities.verify,
-    (req, res) => {
+    async (req, res) => {
       res.type("application/json");
 
       const date = req.query.date;
 
-      const find = housingCollection.find(date);
+      try {
+        const housing = await housingCollection.find(date);
 
-      parseq.sequence([find])((HousingRecord, err) => {
-        if (err) {
-          res.send(err);
-        } else {
-          res.send(HousingRecord);
-        }
-      });
+        res.send(housing);
+      } catch (err) {
+        res.send(err);
+      }
     }
   );
 
   housingRouter.get(
     "/find-all-housing",
     authenticationUtilities.verify,
-    (req, res) => {
+    async (req, res) => {
       res.type("application/json");
 
-      const findAll = housingCollection.findAll();
+      try {
+        const { housingArray, message } = await housingCollection.findAll();
 
-      parseq.sequence([findAll])((value, err) => {
-        if (err) {
-          res.send({
-            isError: true,
-            message: err,
-            housingArray: [],
-          });
-        } else {
-          const HousingArray = value.housingArray;
+        logger.debug(message);
 
-          res.send({
-            isError: false,
-            HousingArray: HousingArray,
-          });
-        }
-      });
+        res.send({
+          isError: false,
+          housingArray: housingArray,
+        });
+      } catch (err) {
+        res.send({
+          isError: true,
+          message: err,
+          housingArray: [],
+        });
+      }
     }
   );
 
   housingRouter.post(
     "/add-housing",
     authenticationUtilities.verify,
-    (req, res) => {
+    async (req, res) => {
       res.type("application/json");
 
-      const date = req.body.date;
-      const mortgage = req.body.mortgage;
-      const rent = req.body.rent;
-      const propertyTax = req.body.propertyTax;
+      const { date, mortgage, rent, propertyTax } = req.body;
 
-      const create = housingCollection.create({
-        date,
-        mortgage,
-        rent,
-        propertyTax,
-      });
+      try {
+        const message = await housingCollection.create({
+          date,
+          mortgage,
+          rent,
+          propertyTax,
+        });
 
-      parseq.sequence([create])((message, err) => {
-        if (err) {
-          res.send({
-            isError: true,
-            message: err,
-          });
-        } else {
-          res.send({
-            isError: false,
-          });
-        }
-      });
+        logger.debug(message);
+
+        res.send({
+          isError: false,
+        });
+      } catch (err) {
+        res.send({
+          isError: true,
+          message: err,
+        });
+      }
     }
   );
 
   housingRouter.put(
     "/update-housing",
     authenticationUtilities.verify,
-    (req, res) => {
+    async (req, res) => {
       res.type("application/json");
 
-      const date = req.body.date;
-      const mortgage = req.body.mortgage;
-      const rent = req.body.rent;
-      const propertyTax = req.body.propertyTax;
+      const { date, mortgage, rent, propertyTax } = req.body;
 
-      const update = housingCollection.update({
-        date,
-        mortgage,
-        rent,
-        propertyTax,
-      });
+      try {
+        const message = await housingCollection.update({
+          date,
+          mortgage,
+          rent,
+          propertyTax,
+        });
 
-      parseq.sequence([update])((message, err) => {
-        if (err) {
-          res.send({
-            isError: true,
-            message: err,
-          });
-        } else {
-          res.send({
-            isError: false,
-          });
-        }
-      });
+        logger.debug(message);
+
+        res.send({
+          isError: false,
+        });
+      } catch (err) {
+        res.send({
+          isError: true,
+          message: err,
+        });
+      }
     }
   );
 
   housingRouter.delete(
     "/delete-housing",
     authenticationUtilities.verify,
-    (req, res) => {
+    async (req, res) => {
       res.type("application/json");
 
       const date = req.body.date;
 
-      const remove = housingCollection.remove(date);
+      try {
+        const message = await housingCollection.remove(date);
 
-      parseq.sequence([remove])((message, err) => {
-        if (err) {
-          res.send({
-            isError: true,
-            message: err,
-          });
-        } else {
-          res.send({
-            isError: false,
-          });
-        }
-      });
+        logger.debug(message);
+
+        res.send({
+          isError: false,
+        });
+      } catch (err) {
+        res.send({
+          isError: true,
+          message: err,
+        });
+      }
     }
   );
 };

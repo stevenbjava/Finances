@@ -15,9 +15,6 @@ import winston from "winston";
 import bcrypt from "bcrypt";
 import { fileURLToPath } from "url";
 
-// Parseq for handling asynchronous functions
-import parseq from "./parseq/parseq.js";
-
 // Utilities
 import AuthenticationUtilities from "./utilities/AuthenticationUtilities.js";
 import DateUtilities from "./utilities/DateUtilities.js";
@@ -105,11 +102,11 @@ app.use(
 
 // Database
 
-const autoCollection = AutoCollection(mongoose, dateUtilities, logger);
-const bankingCollection = BankingCollection(mongoose, dateUtilities, logger);
-const foodCollection = FoodCollection(mongoose, dateUtilities, logger);
-const housingCollection = HousingCollection(mongoose, dateUtilities, logger);
-const taxCollection = TaxCollection(mongoose, dateUtilities, logger);
+const autoCollection = AutoCollection(mongoose, dateUtilities);
+const bankingCollection = BankingCollection(mongoose, dateUtilities);
+const foodCollection = FoodCollection(mongoose, dateUtilities);
+const housingCollection = HousingCollection(mongoose, dateUtilities);
+const taxCollection = TaxCollection(mongoose, dateUtilities);
 const userCollection = UserCollection(
   mongoose,
   dateUtilities,
@@ -150,7 +147,7 @@ const autoParams = {
   autoRouter,
   autoCollection,
   authenticationUtilities,
-  parseq,
+  logger,
 };
 
 AutoController(autoParams);
@@ -159,7 +156,7 @@ const bankingParams = {
   bankingRouter,
   bankingCollection,
   authenticationUtilities,
-  parseq,
+  logger,
 };
 
 BankingController(bankingParams);
@@ -168,7 +165,7 @@ const foodParams = {
   foodRouter,
   foodCollection,
   authenticationUtilities,
-  parseq,
+  logger,
 };
 
 FoodController(foodParams);
@@ -177,7 +174,7 @@ const housingParams = {
   housingRouter,
   housingCollection,
   authenticationUtilities,
-  parseq,
+  logger,
 };
 
 HousingController(housingParams);
@@ -186,7 +183,7 @@ const taxParams = {
   taxRouter,
   taxCollection,
   authenticationUtilities,
-  parseq,
+  logger,
 };
 
 TaxController(taxParams);
@@ -204,7 +201,7 @@ const utilityParams = {
   utilityRouter,
   utilityCollection,
   authenticationUtilities,
-  parseq,
+  logger,
 };
 
 UtilityController(utilityParams);

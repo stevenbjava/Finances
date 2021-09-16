@@ -1,4 +1,4 @@
-const housingCollection = (mongoose, dateUtilities, logger) => {
+const housingCollection = (mongoose, dateUtilities) => {
   const Schema = mongoose.Schema;
 
   const housingSchema = new Schema({
@@ -9,96 +9,52 @@ const housingCollection = (mongoose, dateUtilities, logger) => {
 
   const housingModel = mongoose.model("housing", housingSchema);
 
-  const find = (date) => {
-    return (callback, value) => {
-      housingModel.findOne({ date: date }, (err, date) => {
-        if (err) {
-          logger.error(`Error: ${err}`);
+  const find = async (date) => {
+    let message;
 
-          return callback(undefined, err);
-        } else {
-          if (date) {
-            logger.debug(`Found housing with date: ${housing.date}`);
-            return callback(housing, undefined);
-          } else {
-            const message = `Failed to find housing with date: ${date}`;
-            logger.debug(message);
-            return callback(undefined, message);
-          }
-        }
-      });
-    };
+    const housing = await housingModel.find({ date: date }).lean.exec();
+
+    if (housing) {
+      message = `Found housing with date: ${housing.date}`;
+    } else {
+      message = `Failed to find housing with date: ${date}`;
+    }
+
+    return { housing, message };
   };
 
-  const findAll = () => {
-    return (callback, value) => {
-      housingModel.where({}).find((err, housingArray) => {
-        if (err) {
-          logger.error(`Error: ${err}`);
-          return callback(undefined, err);
-        } else {
-          logger.debug(`Found all housing records`);
+  const findAll = async () => {
+    const housingArray = await housingModel.find({}).lean.exec();
 
-          if (value === undefined) {
-            value = {};
-          }
+    const message = `Found all housing records`;
 
-          value.housingArray = housingArray;
-
-          return callback(value, undefined);
-        }
-      });
-    };
+    return { housingArray, message };
   };
 
-  const create = (housing) => {
-    return (callback, value) => {
-      housingModel(housing).save((err) => {
-        if (err) {
-          const message = `Failed to create housing with date: ${housing.date}, error: ${err}`;
-          logger.error(message);
-          return callback(undefined, message);
-        } else {
-          const message = `Successfully created housing with date: ${housing.date}`;
-          logger.debug(message);
-          return callback(message, undefined);
-        }
-      });
-    };
+  const create = async (housing) => {
+    await housingModel(housing).save();
+
+    const message = `Successfully created housing with date: ${housing.date}`;
+
+    return message;
   };
 
-  const update = (housing) => {
-    return (callback, value) => {
-      housingModel
-        .where({ date: housing.date })
-        .updateOne(housing, (err, result) => {
-          if (err) {
-            const message = `Failed to update housing with date: ${housing.date}, error: ${err}`;
-            logger.error(message);
-            return callback(undefined, message);
-          } else {
-            const message = `Successfully updated housing with date: ${housing.date}`;
-            logger.debug(message);
-            return callback(message, undefined);
-          }
-        });
-    };
+  const update = async (housing) => {
+    await housingModel
+      .where({ date: housing.date })
+      .updateOne(housing, (err, result));
+
+    const message = `Successfully updated housing record with date: ${housing.date}`;
+
+    return message;
   };
 
-  const remove = (date) => {
-    return (callback, value) => {
-      housingModel.remove({ date: date }, (err, result) => {
-        if (err) {
-          const message = `Failed to remove housing with date: ${date}, error: ${err}`;
-          logger.error(message);
-          return callback(undefined, err);
-        } else {
-          const message = `Successfully deleted housing with date: ${date}`;
-          logger.debug(message);
-          return callback(message, undefined);
-        }
-      });
-    };
+  const remove = async (date) => {
+    await housingModel.remove({ date: date });
+
+    const message = `Successfully deleted housing record with date: ${date}`;
+
+    return message;
   };
 
   return Object.freeze({

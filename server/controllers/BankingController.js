@@ -3,144 +3,134 @@ const BankingController = (bankingParams) => {
     bankingRouter,
     bankingCollection,
     authenticationUtilities,
-    parseq,
+    logger,
   } = bankingParams;
 
   bankingRouter.get(
     "/find-banking",
     authenticationUtilities.verify,
-    (req, res) => {
+    async (req, res) => {
       res.type("application/json");
 
       const date = req.query.date;
 
-      const find = bankingCollection.find(date);
+      try {
+        const banking = await bankingCollection.find(date);
 
-      parseq.sequence([find])((bankingRecord, err) => {
-        if (err) {
-          res.send(err);
-        } else {
-          res.send(bankingRecord);
-        }
-      });
+        res.send(banking);
+      } catch (err) {
+        res.send(err);
+      }
     }
   );
 
   bankingRouter.get(
     "/find-all-banking",
     authenticationUtilities.verify,
-    (req, res) => {
+    async (req, res) => {
       res.type("application/json");
 
-      const findAll = bankingCollection.findAll();
+      try {
+        const { bankingArray, message } = await bankingCollection.findAll();
 
-      parseq.sequence([findAll])((value, err) => {
-        if (err) {
-          res.send({
-            isError: true,
-            message: err,
-            bankingArray: [],
-          });
-        } else {
-          const bankingArray = value.bankingArray;
+        logger.debug(message);
 
-          res.send({
-            isError: false,
-            bankingArray: bankingArray,
-          });
-        }
-      });
+        res.send({
+          isError: false,
+          bankingArray: bankingArray,
+        });
+      } catch (err) {
+        res.send({
+          isError: true,
+          message: err,
+          bankingArray: [],
+        });
+      }
     }
   );
 
   bankingRouter.post(
     "/add-banking",
     authenticationUtilities.verify,
-    (req, res) => {
+    async (req, res) => {
       res.type("application/json");
 
-      const date = req.body.date;
-      const savings = req.body.savings;
-      const checking = req.body.checking;
-      const credit = req.body.credit;
+      const { date, savings, checking, credit } = req.body;
 
-      const create = bankingCollection.create({
-        date,
-        savings,
-        checking,
-        credit,
-      });
+      try {
+        const message = await bankingCollection.create({
+          date,
+          savings,
+          checking,
+          credit,
+        });
 
-      parseq.sequence([create])((message, err) => {
-        if (err) {
-          res.send({
-            isError: true,
-            message: err,
-          });
-        } else {
-          res.send({
-            isError: false,
-          });
-        }
-      });
+        logger.debug(message);
+
+        res.send({
+          isError: false,
+        });
+      } catch (err) {
+        res.send({
+          isError: true,
+          message: err,
+        });
+      }
     }
   );
 
   bankingRouter.put(
     "/update-banking",
     authenticationUtilities.verify,
-    (req, res) => {
+    async (req, res) => {
       res.type("application/json");
 
-      const date = req.body.date;
-      const savings = req.body.savings;
-      const checking = req.body.checking;
-      const credit = req.body.credit;
+      const { date, savings, checking, credit } = req.body;
 
-      const update = bankingCollection.update({
-        date,
-        savings,
-        checking,
-        credit,
-      });
+      try {
+        const message = await bankingCollection.update({
+          date,
+          savings,
+          checking,
+          credit,
+        });
 
-      parseq.sequence([update])((message, err) => {
-        if (err) {
-          res.send({
-            isError: true,
-            message: err,
-          });
-        } else {
-          res.send({
-            isError: false,
-          });
-        }
-      });
+        logger.debug(message);
+
+        res.send({
+          isError: false,
+        });
+      } catch (err) {
+        res.send({
+          isError: true,
+          message: err,
+        });
+      }
     }
   );
 
   bankingRouter.delete(
     "/delete-banking",
     authenticationUtilities.verify,
-    (req, res) => {
+    async (req, res) => {
       res.type("application/json");
 
       const date = req.body.date;
 
-      const remove = bankingCollection.remove(date);
+      try {
+        const message = await bankingCollection.remove(date);
 
-      parseq.sequence([remove])((message, err) => {
-        if (err) {
-          res.send({
-            isError: true,
-            message: err,
-          });
-        } else {
-          res.send({
-            isError: false,
-          });
-        }
-      });
+        logger.debug(message);
+
+        res.send({
+          isError: false,
+        });
+      } catch (err) {
+        res.send({
+          isError: true,
+          message: err,
+        });
+      }
     }
   );
 };

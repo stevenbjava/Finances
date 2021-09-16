@@ -1,4 +1,4 @@
-const taxCollection = (mongoose, dateUtilities, logger) => {
+const taxCollection = (mongoose, dateUtilities) => {
   const Schema = mongoose.Schema;
 
   const taxSchema = new Schema({
@@ -11,94 +11,50 @@ const taxCollection = (mongoose, dateUtilities, logger) => {
 
   const taxModel = mongoose.model("tax", taxSchema);
 
-  const find = (date) => {
-    return (callback, value) => {
-      taxModel.findOne({ date: date }, (err, date) => {
-        if (err) {
-          logger.error(`Error: ${err}`);
+  const find = async (date) => {
+    let message;
 
-          return callback(undefined, err);
-        } else {
-          if (date) {
-            logger.debug(`Found tax with date: ${tax.date}`);
-            return callback(tax, undefined);
-          } else {
-            const message = `Failed to find tax with date: ${date}`;
-            logger.debug(message);
-            return callback(undefined, message);
-          }
-        }
-      });
-    };
+    const tax = await taxModel.find({ date: date }).lean.exec();
+
+    if (tax) {
+      message = `Found tax with date: ${tax.date}`;
+    } else {
+      message = `Failed to find tax with date: ${date}`;
+    }
+
+    return { tax, message };
   };
 
-  const findAll = () => {
-    return (callback, value) => {
-      taxModel.where({}).find((err, taxArray) => {
-        if (err) {
-          logger.error(`Error: ${err}`);
-          return callback(undefined, err);
-        } else {
-          logger.debug(`Found all tax records`);
+  const findAll = async () => {
+    const taxArray = await taxModel.find({}).lean.exec();
 
-          if (value === undefined) {
-            value = {};
-          }
+    const message = `Found all tax records`;
 
-          value.taxArray = taxArray;
-
-          return callback(value, undefined);
-        }
-      });
-    };
+    return { taxArray, message };
   };
 
-  const create = (tax) => {
-    return (callback, value) => {
-      taxModel(tax).save((err) => {
-        if (err) {
-          const message = `Failed to create tax with date: ${tax.date}, error: ${err}`;
-          logger.error(message);
-          return callback(undefined, message);
-        } else {
-          const message = `Successfully created tax with date: ${tax.date}`;
-          logger.debug(message);
-          return callback(message, undefined);
-        }
-      });
-    };
+  const create = async (tax) => {
+    await taxModel(tax).save();
+
+    const message = `Successfully created tax with date: ${tax.date}`;
+
+    return message;
   };
 
-  const update = (tax) => {
-    return (callback, value) => {
-      taxModel.where({ date: tax.date }).updateOne(tax, (err, result) => {
-        if (err) {
-          const message = `Failed to update tax with date: ${tax.date}, error: ${err}`;
-          logger.error(message);
-          return callback(undefined, message);
-        } else {
-          const message = `Successfully updated tax with date: ${tax.date}`;
-          logger.debug(message);
-          return callback(message, undefined);
-        }
-      });
-    };
+  const update = async (tax) => {
+    await taxModel.where({ date: tax.date }).updateOne(tax, (err, result));
+
+    const message = `Successfully updated tax record with date: ${tax.date}`;
+
+    return message;
   };
 
-  const remove = (date) => {
-    return (callback, value) => {
-      taxModel.remove({ date: date }, (err, result) => {
-        if (err) {
-          const message = `Failed to remove tax with date: ${date}, error: ${err}`;
-          logger.error(message);
-          return callback(undefined, err);
-        } else {
-          const message = `Successfully deleted tax with date: ${date}`;
-          logger.debug(message);
-          return callback(message, undefined);
-        }
-      });
-    };
+  const remove = async (date) => {
+    await taxModel.remove({ date: date });
+
+    const message = `Successfully deleted tax record with date: ${date}`;
+
+    return message;
   };
 
   return Object.freeze({

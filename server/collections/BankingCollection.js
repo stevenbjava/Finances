@@ -1,4 +1,4 @@
-const BankingCollection = (mongoose, dateUtilities, logger) => {
+const BankingCollection = (mongoose, dateUtilities) => {
   const Schema = mongoose.Schema;
 
   const bankingSchema = new Schema({
@@ -10,96 +10,52 @@ const BankingCollection = (mongoose, dateUtilities, logger) => {
 
   const bankingModel = mongoose.model("banking", bankingSchema);
 
-  const find = (date) => {
-    return (callback, value) => {
-      bankingModel.findOne({ date: date }, (err, date) => {
-        if (err) {
-          logger.error(`Error: ${err}`);
+  const find = async (date) => {
+    let message;
 
-          return callback(undefined, err);
-        } else {
-          if (date) {
-            logger.debug(`Found banking with date: ${banking.date}`);
-            return callback(banking, undefined);
-          } else {
-            const message = `Failed to find banking with date: ${date}`;
-            logger.debug(message);
-            return callback(undefined, message);
-          }
-        }
-      });
-    };
+    const banking = await bankingModel.find({ date: date }).lean.exec();
+
+    if (banking) {
+      message = `Found banking with date: ${banking.date}`;
+    } else {
+      message = `Failed to find banking with date: ${date}`;
+    }
+
+    return { banking, message };
   };
 
-  const findAll = () => {
-    return (callback, value) => {
-      bankingModel.where({}).find((err, bankingArray) => {
-        if (err) {
-          logger.error(`Error: ${err}`);
-          return callback(undefined, err);
-        } else {
-          logger.debug(`Found all banking records`);
+  const findAll = async () => {
+    const bankingArray = await bankingModel.find({}).lean.exec();
 
-          if (value === undefined) {
-            value = {};
-          }
+    const message = `Found all banking records`;
 
-          value.bankingArray = bankingArray;
-
-          return callback(value, undefined);
-        }
-      });
-    };
+    return { bankingArray, message };
   };
 
-  const create = (banking) => {
-    return (callback, value) => {
-      bankingModel(banking).save((err) => {
-        if (err) {
-          const message = `Failed to create banking with date: ${banking.date}, error: ${err}`;
-          logger.error(message);
-          return callback(undefined, message);
-        } else {
-          const message = `Successfully created banking with date: ${banking.date}`;
-          logger.debug(message);
-          return callback(message, undefined);
-        }
-      });
-    };
+  const create = async (banking) => {
+    await bankingModel(banking).save();
+
+    const message = `Successfully created banking with date: ${banking.date}`;
+
+    return message;
   };
 
-  const update = (banking) => {
-    return (callback, value) => {
-      bankingModel
-        .where({ date: banking.date })
-        .updateOne(banking, (err, result) => {
-          if (err) {
-            const message = `Failed to update banking with date: ${banking.date}, error: ${err}`;
-            logger.error(message);
-            return callback(undefined, message);
-          } else {
-            const message = `Successfully updated banking with date: ${banking.date}`;
-            logger.debug(message);
-            return callback(message, undefined);
-          }
-        });
-    };
+  const update = async (banking) => {
+    await bankingModel
+      .where({ date: banking.date })
+      .updateOne(banking, (err, result));
+
+    const message = `Successfully updated banking record with date: ${banking.date}`;
+
+    return message;
   };
 
-  const remove = (date) => {
-    return (callback, value) => {
-      bankingModel.remove({ date: date }, (err, result) => {
-        if (err) {
-          const message = `Failed to remove banking with date: ${date}, error: ${err}`;
-          logger.error(message);
-          return callback(undefined, err);
-        } else {
-          const message = `Successfully deleted banking with date: ${date}`;
-          logger.debug(message);
-          return callback(message, undefined);
-        }
-      });
-    };
+  const remove = async (date) => {
+    await bankingModel.remove({ date: date });
+
+    const message = `Successfully deleted banking record with date: ${date}`;
+
+    return message;
   };
 
   return Object.freeze({

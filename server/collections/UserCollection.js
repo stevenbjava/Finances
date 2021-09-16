@@ -53,6 +53,8 @@ const UserCollection = (mongoose, dateUtilities, authenticationUtilities) => {
   const find = async (email) => {
     let message;
 
+    const user = await userModel.find({ email: email }).lean.exec();
+
     if (user) {
       message = `Found user with email: ${email}`;
     } else {
@@ -63,7 +65,8 @@ const UserCollection = (mongoose, dateUtilities, authenticationUtilities) => {
   };
 
   const findAll = async () => {
-    const userArray = await userModel.find({});
+    const userArray = await userModel.find({}).lean.exec();
+
     const message = `Found all users`;
 
     return { userArray, message };

@@ -3,150 +3,136 @@ const UtilityController = (utilityParams) => {
     utilityRouter,
     utilityCollection,
     authenticationUtilities,
-    parseq,
+    logger,
   } = utilityParams;
 
   utilityRouter.get(
     "/find-utility",
     authenticationUtilities.verify,
-    (req, res) => {
+    async (req, res) => {
       res.type("application/json");
 
-      const email = req.query.email;
+      const date = req.query.date;
 
-      const find = utilityCollection.find(email);
+      try {
+        const utility = await utilityCollection.find(date);
 
-      parseq.sequence([find])((utilityRecord, err) => {
-        if (err) {
-          res.send(err);
-        } else {
-          res.send(utilityRecord);
-        }
-      });
+        res.send(utility);
+      } catch (err) {
+        res.send(err);
+      }
     }
   );
 
   utilityRouter.get(
-    "/find-all-utilities",
+    "/find-all-utility",
     authenticationUtilities.verify,
-    (req, res) => {
+    async (req, res) => {
       res.type("application/json");
 
-      const findAll = utilityCollection.findAll();
+      try {
+        const { utilityArray, message } = await utilityCollection.findAll();
 
-      parseq.sequence([findAll])((value, err) => {
-        if (err) {
-          res.send({
-            isError: true,
-            message: err,
-            utilityArray: [],
-          });
-        } else {
-          const utilityArray = value.utilityArray;
+        logger.debug(message);
 
-          res.send({
-            isError: false,
-            utilityArray: utilityArray,
-          });
-        }
-      });
+        res.send({
+          isError: false,
+          utilityArray: utilityArray,
+        });
+      } catch (err) {
+        res.send({
+          isError: true,
+          message: err,
+          utilityArray: [],
+        });
+      }
     }
   );
 
   utilityRouter.post(
     "/add-utility",
     authenticationUtilities.verify,
-    (req, res) => {
+    async (req, res) => {
       res.type("application/json");
 
-      const email = req.body.email;
-      const password = req.body.password;
-      const name = req.body.name;
-      const status = req.body.status;
-      const isSender = req.body.isSender;
-      const lastLogin = req.body.lastLogin;
+      const { date, gas, electric, water, phone } = req.body;
 
-      const create = utilityCollection.create({
-        email,
-        password,
-        name,
-        status,
-        isSender,
-        lastLogin,
-      });
+      try {
+        const message = await utilityCollection.create({
+          date,
+          gas,
+          electric,
+          water,
+          phone,
+        });
 
-      parseq.sequence([create])((message, err) => {
-        if (err) {
-          res.send({
-            isError: true,
-            message: err,
-          });
-        } else {
-          res.send({
-            isError: false,
-          });
-        }
-      });
+        logger.debug(message);
+
+        res.send({
+          isError: false,
+        });
+      } catch (err) {
+        res.send({
+          isError: true,
+          message: err,
+        });
+      }
     }
   );
 
   utilityRouter.put(
     "/update-utility",
     authenticationUtilities.verify,
-    (req, res) => {
+    async (req, res) => {
       res.type("application/json");
 
-      const email = req.body.email;
-      const password = req.body.password;
-      const name = req.body.name;
-      const status = req.body.status;
-      const lastLogin = req.body.lastLogin;
+      const { date, gas, electric, water, phone } = req.body;
 
-      const update = utilityCollection.update({
-        email,
-        password,
-        name,
-        status,
-        lastLogin,
-      });
+      try {
+        const message = await utilityCollection.update({
+          date,
+          gas,
+          electric,
+          water,
+          phone,
+        });
 
-      parseq.sequence([update])((message, err) => {
-        if (err) {
-          res.send({
-            isError: true,
-            message: err,
-          });
-        } else {
-          res.send({
-            isError: false,
-          });
-        }
-      });
+        logger.debug(message);
+
+        res.send({
+          isError: false,
+        });
+      } catch (err) {
+        res.send({
+          isError: true,
+          message: err,
+        });
+      }
     }
   );
 
   utilityRouter.delete(
     "/delete-utility",
     authenticationUtilities.verify,
-    (req, res) => {
+    async (req, res) => {
       res.type("application/json");
 
-      const email = req.body.email;
+      const date = req.body.date;
 
-      const remove = utilityCollection.remove(email);
+      try {
+        const message = await utilityCollection.remove(date);
 
-      parseq.sequence([remove])((message, err) => {
-        if (err) {
-          res.send({
-            isError: true,
-            message: err,
-          });
-        } else {
-          res.send({
-            isError: false,
-          });
-        }
-      });
+        logger.debug(message);
+
+        res.send({
+          isError: false,
+        });
+      } catch (err) {
+        res.send({
+          isError: true,
+          message: err,
+        });
+      }
     }
   );
 };
