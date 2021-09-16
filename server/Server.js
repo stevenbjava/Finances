@@ -113,8 +113,7 @@ const taxCollection = TaxCollection(mongoose, dateUtilities, logger);
 const userCollection = UserCollection(
   mongoose,
   dateUtilities,
-  authenticationUtilities,
-  logger
+  authenticationUtilities
 );
 const utilityCollection = UtilityCollection(mongoose, dateUtilities, logger);
 
@@ -196,7 +195,7 @@ const userParams = {
   userRouter,
   userCollection,
   authenticationUtilities,
-  parseq,
+  logger,
 };
 
 UserController(userParams);

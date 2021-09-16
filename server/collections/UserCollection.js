@@ -1,9 +1,4 @@
-const UserCollection = (
-  mongoose,
-  dateUtilities,
-  authenticationUtilities,
-  logger
-) => {
+const UserCollection = (mongoose, dateUtilities, authenticationUtilities) => {
   const Schema = mongoose.Schema;
 
   const userSchema = new Schema({
@@ -34,14 +29,12 @@ const UserCollection = (
       if (user.status === "suspended") {
         message = `User ${user.name} has been suspended`;
       } else {
-        message = `Found user with email: ${data.email}`;
-        await updateLastLogin(user);
+        const value = await updateLastLogin(user);
+        message = value.message;
       }
     } else {
       message = `Failed to login user with email: ${data.email}`;
     }
-
-    logger.debug(message);
 
     return { user, message };
   };
@@ -51,99 +44,53 @@ const UserCollection = (
 
     userModel.where({ email: user.email }).updateOne(user);
 
-    logger.debug(`Successfully updated user with email: ${user.email}`);
+    const message = `Successfully updated user with email: ${user.email}`;
+    console.log(message);
 
-    return user;
+    return { user, message };
   };
 
-  const find = (email) => {
-    return (callback, value) => {
-      userModel.findOne({ email: email }, (err, user) => {
-        if (err) {
-          logger.error(`Error: ${err}`);
+  const find = async (email) => {
+    let message;
 
-          return callback(undefined, err);
-        } else {
-          if (user) {
-            logger.debug(`Found user with email: ${user.email}`);
-            return callback(user, undefined);
-          } else {
-            const message = `Failed to find user with email: ${email}`;
-            logger.debug(message);
-            return callback(undefined, message);
-          }
-        }
-      });
-    };
+    if (user) {
+      message = `Found user with email: ${email}`;
+    } else {
+      message = `Failed to find user with email: ${email}`;
+    }
+
+    return { user, message };
   };
 
-  const findAll = () => {
-    return (callback, value) => {
-      userModel.where({}).find((err, userArray) => {
-        if (err) {
-          logger.error(`Error: ${err}`);
-          return callback(undefined, err);
-        } else {
-          logger.debug(`Found all users`);
+  const findAll = async () => {
+    const userArray = await userModel.find({});
+    const message = `Found all users`;
 
-          if (value === undefined) {
-            value = {};
-          }
-
-          value.userArray = userArray;
-
-          return callback(value, undefined);
-        }
-      });
-    };
+    return { userArray, message };
   };
 
-  const create = (user) => {
-    return (callback, value) => {
-      userModel(user).save((err) => {
-        if (err) {
-          const message = `Failed to create user with email: ${user.email}, error: ${err}`;
-          logger.error(message);
-          return callback(undefined, message);
-        } else {
-          const message = `Successfully created user with email: ${user.email}`;
-          logger.debug(message);
-          return callback(message, undefined);
-        }
-      });
-    };
+  const create = async (user) => {
+    await userModel(user).save();
+
+    const message = `Successfully created user with email: ${user.email}`;
+
+    return message;
   };
 
-  const update = (user) => {
-    return (callback, value) => {
-      userModel.where({ email: user.email }).updateOne(user, (err, result) => {
-        if (err) {
-          const message = `Failed to update user with email: ${user.email}, error: ${err}`;
-          logger.error(message);
-          return callback(undefined, message);
-        } else {
-          const message = `Successfully updated user with email: ${user.email}`;
-          logger.debug(message);
-          return callback(message, undefined);
-        }
-      });
-    };
+  const update = async (user) => {
+    await userModel.where({ email: user.email }).updateOne(user, (err, result));
+
+    const message = `Successfully updated user with email: ${user.email}`;
+
+    return message;
   };
 
-  const remove = (email) => {
-    return (callback, value) => {
-      userModel.remove({ email: email }, (err, result) => {
-        if (err) {
-          const message = `Failed to remove user with email: ${email}, error: ${err}`;
-          logger.error(message);
-          return callback(undefined, err);
-        } else {
-          const message = `Successfully deleted user with email: ${email}`;
-          logger.debug(message);
-          return callback(message, undefined);
-        }
-      });
-    };
+  const remove = async (email) => {
+    await userModel.remove({ email: email });
+
+    const message = `Successfully deleted user with email: ${email}`;
+
+    return message;
   };
 
   return Object.freeze({

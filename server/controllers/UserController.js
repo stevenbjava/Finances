@@ -3,14 +3,13 @@ const UserController = (userParams) => {
     userRouter,
     userCollection,
     authenticationUtilities,
-    parseq,
+    logger,
   } = userParams;
 
   userRouter.post("/login", async (req, res) => {
     res.type("application/json");
 
-    const email = req.body.email;
-    const password = req.body.password;
+    const { email, password } = req.body;
 
     console.log(`email: ${email}, password: ${password}`);
 
@@ -21,6 +20,8 @@ const UserController = (userParams) => {
       });
 
       const { user, message } = data;
+
+      logger.debug(message);
 
       const token = authenticationUtilities.sign(email, user.status);
 
@@ -41,135 +42,139 @@ const UserController = (userParams) => {
     //const passwordEncrypt = authenticationUtilities.passwordEncrypt;
   });
 
-  userRouter.get("/find-user", authenticationUtilities.verify, (req, res) => {
-    res.type("application/json");
+  userRouter.get(
+    "/find-user",
+    authenticationUtilities.verify,
+    async (req, res) => {
+      res.type("application/json");
 
-    const email = req.query.email;
+      const email = req.query.email;
 
-    const find = userCollection.find(email);
-
-    parseq.sequence([find])((userRecord, err) => {
-      if (err) {
+      try {
+        const { user, message } = await userCollection.find(email);
+        logger.debug(message);
+        res.send(user);
+      } catch (err) {
         res.send(err);
-      } else {
-        res.send(userRecord);
       }
-    });
-  });
+    }
+  );
 
   userRouter.get(
     "/find-all-users",
     authenticationUtilities.verify,
-    (req, res) => {
+    async (req, res) => {
       res.type("application/json");
 
-      const findAll = userCollection.findAll();
+      try {
+        const { userArray, message } = await userCollection.findAll();
 
-      parseq.sequence([findAll])((value, err) => {
-        if (err) {
-          res.send({
-            isError: true,
-            message: err,
-            userArray: [],
-          });
-        } else {
-          const userArray = value.userArray;
+        console.log(message);
 
-          res.send({
-            isError: false,
-            userArray: userArray,
-          });
-        }
-      });
+        res.send({
+          isError: false,
+          userArray: userArray,
+        });
+      } catch (err) {
+        res.send({
+          isError: true,
+          message: err,
+          userArray: [],
+        });
+      }
     }
   );
 
-  userRouter.post("/add-user", authenticationUtilities.verify, (req, res) => {
-    res.type("application/json");
+  userRouter.post(
+    "/add-user",
+    authenticationUtilities.verify,
+    async (req, res) => {
+      res.type("application/json");
 
-    const email = req.body.email;
-    const password = req.body.password;
-    const name = req.body.name;
-    const status = req.body.status;
-    const isSender = req.body.isSender;
-    const lastLogin = req.body.lastLogin;
+      const { email, password, name, status, isSender, lastLogin } = req.body;
 
-    const create = userCollection.create({
-      email,
-      password,
-      name,
-      status,
-      isSender,
-      lastLogin,
-    });
+      try {
+        const message = await userCollection.create({
+          email,
+          password,
+          name,
+          status,
+          isSender,
+          lastLogin,
+        });
 
-    parseq.sequence([create])((message, err) => {
-      if (err) {
+        logger.debug(message);
+
+        res.send({
+          isError: false,
+          message,
+        });
+      } catch (err) {
         res.send({
           isError: true,
           message: err,
         });
-      } else {
+      }
+    }
+  );
+
+  userRouter.put(
+    "/update-user",
+    authenticationUtilities.verify,
+    async (req, res) => {
+      res.type("application/json");
+
+      const email = req.body.email;
+      const password = req.body.password;
+      const name = req.body.name;
+      const status = req.body.status;
+      const lastLogin = req.body.lastLogin;
+
+      try {
+        const message = await userCollection.update({
+          email,
+          password,
+          name,
+          status,
+          lastLogin,
+        });
+
         res.send({
           isError: false,
+          message,
         });
-      }
-    });
-  });
-
-  userRouter.put("/update-user", authenticationUtilities.verify, (req, res) => {
-    res.type("application/json");
-
-    const email = req.body.email;
-    const password = req.body.password;
-    const name = req.body.name;
-    const status = req.body.status;
-    const lastLogin = req.body.lastLogin;
-
-    const update = userCollection.update({
-      email,
-      password,
-      name,
-      status,
-      lastLogin,
-    });
-
-    parseq.sequence([update])((message, err) => {
-      if (err) {
+      } catch (err) {
         res.send({
           isError: true,
-          message: err,
-        });
-      } else {
-        res.send({
-          isError: false,
+          message,
         });
       }
-    });
-  });
+    }
+  );
 
   userRouter.delete(
     "/delete-user",
     authenticationUtilities.verify,
-    (req, res) => {
+    async (req, res) => {
       res.type("application/json");
 
       const email = req.body.email;
 
-      const remove = userCollection.remove(email);
+      try {
+        const message = await userCollection.remove(email);
 
-      parseq.sequence([remove])((message, err) => {
-        if (err) {
-          res.send({
-            isError: true,
-            message: err,
-          });
-        } else {
-          res.send({
-            isError: false,
-          });
-        }
-      });
+        logger.debug(message);
+
+        res.send({
+          isError: false,
+          message,
+        });
+      } catch (err) {
+        res.send({
+          isError: true,
+          message: err,
+        });
+      }
     }
   );
 
