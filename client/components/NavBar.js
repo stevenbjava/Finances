@@ -1,12 +1,12 @@
 import React, { useContext } from "react";
-import { Link, navigate } from "@reach/router";
+import { Link, useHistory } from "react-router-dom";
+import Banner from "./Banner";
 import UserContext from "../context/UserContext";
-import { css } from "@emotion/css";
-import "../../public/stylesheets/App.css";
-import Clock from "./Clock";
+import "../styles/navbar.scss";
 
 const NavBar = () => {
   const [user, setUser] = useContext(UserContext);
+  const history = useHistory();
 
   const logoff = () => {
     setUser({
@@ -17,149 +17,80 @@ const NavBar = () => {
       lastLogin: "",
     });
 
-    navigate("/");
+    history.push("/");
   };
 
-  const liStyle = css`
-    float: left;
-  `;
-
-  const liaStyle = css`
-    display: block;
-    color: white;
-    text-align: center;
-    padding: 14px 16px;
-    text-decoration: none;
-    &:hover {
-      background-color: #708090;
-    }
-  `;
-
   const displayNavBar = () => {
-    if (user.loggedIn === true) {
+    if (user.loggedIn) {
       return (
-        <div
-          className={css`
-            position: sticky;
-            top: 0;
-            z-index: 10;
-          `}
-        >
-          <ul
-            className={css`
-              list-style-type: none;
-              margin: 0;
-              padding: 0;
-              overflow: hidden;
-              background-color: #2f4f4f;
-            `}
-          >
-            <li className={liStyle}>
-              <Link className={liaStyle} to="/housing">
+        <div className="navbar-top">
+          <ul className="navbar-ul">
+            <li className="navbar-li">
+              <Link className="navbar-link" to="/housing">
                 Housing
               </Link>
             </li>
-            <li className={liStyle}>
-              <Link className={liaStyle} to="/auto">
+            <li className="navbar-li">
+              <Link className="navbar-link" to="/auto">
                 Auto
               </Link>
             </li>
-            <li className={liStyle}>
-              <Link className={liaStyle} to="/utilities">
+            <li className="navbar-li">
+              <Link className="navbar-link" to="/utilities">
                 Utilities
               </Link>
             </li>
-            <li className={liStyle}>
-              <Link className={liaStyle} to="/banking">
+            <li className="navbar-li">
+              <Link className="navbar-link" to="/banking">
                 Banking
               </Link>
             </li>
-            <li className={liStyle}>
-              <Link className={liaStyle} to="/taxes">
+            <li className="navbar-li">
+              <Link className="navbar-link" to="/taxes">
                 Taxes
               </Link>
             </li>
-            <li className={liStyle}>
-              <Link className={liaStyle} to="/food">
+            <li className="navbar-li">
+              <Link className="navbar-link" to="/food">
                 Food
               </Link>
             </li>
-            <li className={liStyle}>
-              <Link className={liaStyle} to="/summary">
+            <li className="navbar-li">
+              <Link className="navbar-link" to="/summary">
                 Summary
               </Link>
             </li>
-            <li className={liStyle}>
-              <Link className={liaStyle} to="/users">
+            <li className="navbar-li">
+              <Link className="navbar-link" to="/users">
                 Users
               </Link>
             </li>
-            <li className={liStyle}>
-              <a className={liaStyle} href="#" onClick={logoff}>
+            <li className="navbar-li">
+              <a className="navbar-link" href="#" onClick={logoff}>
                 Logoff
               </a>
             </li>
           </ul>
-          <div
-            className={css`
-              color: white;
-              background-color: crimson;
-              padding: 2px;
-            `}
-          >
-            <h2>
-              <span>Finances</span>
-            </h2>
-            <h4>
-              <Clock />
-            </h4>
-          </div>
+          <Banner />
           <br />
         </div>
       );
     } else {
       return (
-        <div
-          className={css`
-            position: sticky;
-            top: 0;
-            z-index: 10;
-          `}
-        >
-          <ul
-            className={css`
-              list-style-type: none;
-              margin: 0;
-              padding: 0;
-              overflow: hidden;
-              background-color: #2f4f4f;
-            `}
-          >
-            <li className={liStyle}>
-              <Link className={liaStyle} to="/login">
+        <div className="navbar-top">
+          <ul className="navbar-ul">
+            <li className="navbar-li">
+              <Link className="navbar-link" to="/login">
                 Login
               </Link>
             </li>
-            <li className={liStyle}>
-              <Link className={liaStyle} to="/signup">
+            <li className="navbar-li">
+              <Link className="navbar-link" to="/signup">
                 SignUp
               </Link>
             </li>
           </ul>
-          <div
-            className={css`
-              color: white;
-              background-color: crimson;
-              padding: 2px;
-            `}
-          >
-            <h2>
-              <span>Finances</span>
-            </h2>
-            <h4>
-              <Clock />
-            </h4>
-          </div>
+          <Banner />
           <br />
         </div>
       );

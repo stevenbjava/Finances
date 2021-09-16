@@ -19,53 +19,41 @@ const UserCollection = (
 
   const userModel = mongoose.model("user", userSchema);
 
-  const login = (data) => {
-    return (callback, value) => {
-      userModel.findOne(
-        {
-          email: data.email,
-          password: data.password,
-        },
-        (err, user) => {
-          if (err) {
-            logger.error(`Error: ${err}`);
-            return callback(undefined, err);
-          } else {
-            if (user) {
-              if (user.status === "suspended") {
-                const message = `User ${user.name} has been suspended`;
-                logger.debug(message);
-                return callback(undefined, message);
-              } else {
-                logger.debug(`Found user with email: ${data.email}`);
+  const login = async (data) => {
+    const user = await userModel
+      .findOne({
+        email: data.email,
+        password: data.password,
+      })
+      .lean()
+      .exec();
 
-                updateLastLogin(user, callback);
-              }
-            } else {
-              const message = `Failed to login user with email: ${data.email}`;
-              logger.debug(message);
-              return callback(undefined, message);
-            }
-          }
-        }
-      );
-    };
+    let message;
+
+    if (user) {
+      if (user.status === "suspended") {
+        message = `User ${user.name} has been suspended`;
+      } else {
+        message = `Found user with email: ${data.email}`;
+        await updateLastLogin(user);
+      }
+    } else {
+      message = `Failed to login user with email: ${data.email}`;
+    }
+
+    logger.debug(message);
+
+    return { user, message };
   };
 
-  const updateLastLogin = (user, callback) => {
+  const updateLastLogin = async (user) => {
     user.lastLogin = dateUtilities.getTodaysDateTime();
 
-    userModel.where({ email: user.email }).updateOne(user, (err, result) => {
-      if (err) {
-        const message = `Failed to update user with email: ${user.email}, error: ${err}`;
-        logger.error(message);
-        return callback(undefined, message);
-      } else {
-        const message = `Successfully updated user with email: ${user.email}`;
-        logger.debug(message);
-        return callback(user, undefined);
-      }
-    });
+    userModel.where({ email: user.email }).updateOne(user);
+
+    logger.debug(`Successfully updated user with email: ${user.email}`);
+
+    return user;
   };
 
   const find = (email) => {

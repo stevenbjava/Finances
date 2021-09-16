@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { navigate } from "@reach/router";
+import { useHistory } from "react-router-dom";
 import TextField from "@material-ui/core/TextField";
 import Button from "@material-ui/core/Button";
 import Styles from "../utilities/Styles";
@@ -10,6 +10,7 @@ const SignUp = () => {
   const [favoriteFood, setFavoriteFood] = useState("");
   const [password, setPassword] = useState("");
   const [reenteredPassword, setReenteredPassword] = useState("");
+  const history = useHistory();
 
   const maidenNameHandler = (event) => {
     setMaidenName(event.target.value);
@@ -32,7 +33,7 @@ const SignUp = () => {
   };
 
   const submitHandler = (event) => {
-    navigate("/login");
+    history.push("/login");
   };
 
   return (

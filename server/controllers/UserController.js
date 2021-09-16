@@ -6,42 +6,39 @@ const UserController = (userParams) => {
     parseq,
   } = userParams;
 
-  userRouter.post("/login", (req, res) => {
+  userRouter.post("/login", async (req, res) => {
     res.type("application/json");
 
     const email = req.body.email;
     const password = req.body.password;
 
-    const login = userCollection.login({
-      email,
-      password,
-    });
-
     console.log(`email: ${email}, password: ${password}`);
 
+    try {
+      const data = await userCollection.login({
+        email,
+        password,
+      });
+
+      const { user, message } = data;
+
+      const token = authenticationUtilities.sign(email, user.status);
+
+      res.status(200).send({
+        isError: false,
+        message: message,
+        name: user.name,
+        lastLogin: user.lastLogin,
+        token: token,
+      });
+    } catch (err) {
+      res.status(500).send({
+        isError: true,
+        message: JSON.stringify(err),
+      });
+    }
+
     //const passwordEncrypt = authenticationUtilities.passwordEncrypt;
-
-    //parseq.sequence([passwordEncrypt, login])((data, err) => {
-    parseq.sequence([login])((data, err) => {
-      if (err) {
-        res.status(500).send({
-          isError: true,
-          message: JSON.stringify(err),
-        });
-      } else {
-        const { message, name, email, status, lastLogin } = data;
-
-        const token = authenticationUtilities.sign(email, status);
-
-        res.status(200).send({
-          isError: false,
-          message: message,
-          name: name,
-          lastLogin: lastLogin,
-          token: token,
-        });
-      }
-    });
   });
 
   userRouter.get("/find-user", authenticationUtilities.verify, (req, res) => {

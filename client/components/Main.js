@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { Router } from "@reach/router";
-import { css } from "@emotion/css";
+import { Provider } from "react-redux";
+import { BrowserRouter, Switch, Route } from "react-router-dom";
 import Login from "./Login";
 import SignUp from "./SignUp";
 import Housing from "./Housing";
@@ -13,6 +13,8 @@ import Summary from "./Summary";
 import Users from "./Users";
 import UserContext from "../context/UserContext";
 import NavBar from "./NavBar";
+import store from "../store";
+import "../styles/main.scss";
 
 const Main = () => {
   const userHook = useState({
@@ -24,30 +26,30 @@ const Main = () => {
   });
 
   return (
-    <UserContext.Provider value={userHook}>
-      <div>
-        <div
-          className={css`
-            text-align: center;
-          `}
-        >
-          <NavBar />
-          <Router>
-            <Login path="/" />
-            <Login path="/login" />
-            <SignUp path="/signup" />
-            <Housing path="/housing" />
-            <Auto path="/auto" />
-            <Utilities path="/utilities" />
-            <Banking path="/banking" />
-            <Food path="/food" />
-            <Taxes path="/taxes" />
-            <Summary path="/summary" />
-            <Users path="/users" />
-          </Router>
+    <Provider store={store}>
+      <UserContext.Provider value={userHook}>
+        <div>
+          <div className="main-top">
+            <BrowserRouter>
+              <NavBar />
+              <Switch>
+                <Route exact path="/" component={Login} />
+                <Route path="/login" component={Login} />
+                <Route path="/signup" component={SignUp} />
+                <Route path="/housing" component={Housing} />
+                <Route path="/auto" component={Auto} />
+                <Route path="/utilities" component={Utilities} />
+                <Route path="/banking" component={Banking} />
+                <Route path="/food" component={Food} />
+                <Route path="/taxes" component={Taxes} />
+                <Route path="/summary" component={Summary} />
+                <Route path="/users" component={Users} />
+              </Switch>
+            </BrowserRouter>
+          </div>
         </div>
-      </div>
-    </UserContext.Provider>
+      </UserContext.Provider>
+    </Provider>
   );
 };
 

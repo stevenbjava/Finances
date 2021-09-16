@@ -1,7 +1,7 @@
 import React from "react";
-import { css } from "@emotion/css";
+import "../styles/buttons.scss";
 
-const Button = props => {
+const Button = (props) => {
   const { name, type, handler, title } = props;
 
   let backgroundColor = "#008cba"; // blue
@@ -28,23 +28,7 @@ const Button = props => {
   }
 
   return (
-    <button
-      className={css`
-        background-color: ${backgroundColor};
-        border: none;
-        border-radius: 4px;
-        color: white;
-        padding: 10px 24px;
-        text-align: center;
-        text-decoration: none;
-        display: inline-block;
-        font-size: 16px;
-        margin: 2px 1px;
-        cursor: pointer;
-      `}
-      onClick={handler}
-      title={title}
-    >
+    <button className="button" onClick={handler} title={title}>
       {name}
     </button>
   );

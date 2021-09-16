@@ -1,5 +1,5 @@
 import axios from "axios";
-import ValidationUtility from "../utilities/ValidationUtility";
+import Authorization from "../utilities/Authorization";
 
 /*
 POST   Create
@@ -8,203 +8,169 @@ PUT    Update
 DELETE Delete
  */
 const UserService = () => {
-  const validationUtility = ValidationUtility();
+  const authorization = Authorization();
 
-  const login = data => {
-    return new Promise((resolve, reject) => {      
-      const options = {
-        method: "post",
-        header: {
-          "Content-Type": "application/json"
-        },
-        url: "http://localhost:3000/login",
-        data: {
-          // Data sent to server
-          email: data.email,
-          password: data.password
-        }
-      };
+  const login = async (data) => {
+    const options = {
+      method: "post",
+      header: {
+        "Content-Type": "application/json",
+      },
+      url: "http://localhost:3000/login",
+      data: {
+        email: data.email,
+        password: data.password,
+      },
+    };
 
-      axios(options)
-        .then(response => {
-          let { name, lastLogin, message, isError, token } = response.data;
+    try {
+      const response = await axios(options);
+      const { name, lastLogin, message, isError, token } = response.data;
 
-          if (isError) {
-            reject(message);
-          } else {
-            document.cookie = `authToken = ${token}`;
+      if (isError) {
+        throw message;
+      } else {
+        document.cookie = `authToken = ${token}`;
 
-            resolve({
-              name: name,
-              lastLogin: lastLogin
-            });
-          }
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
+        return {
+          name,
+          lastLogin,
+        };
+      }
+    } catch (err) {
+      throw err;
+    }
   };
 
-  const findAllUsers = () => {
-    return new Promise((resolve, reject) => {
-      const authToken = validationUtility.getCookie("authToken");
+  const findAllUsers = async () => {
+    const authToken = authorization.getCookie("authToken");
 
-      const options = {
-        method: "get",
-        headers: {
-          "Content-Type": "application/json",
-          authorization: `bearer ${authToken}`
-        },
-        url: "find-all-users"
-      };
+    const options = {
+      method: "get",
+      headers: {
+        "Content-Type": "application/json",
+        authorization: `bearer ${authToken}`,
+      },
+      url: "find-all-users",
+    };
 
-      axios(options)
-        .then(response => {
-          let { isError, message, userArray } = response.data;
+    try {
+      const response = await axios(options);
 
-          if (isError) {
-            reject(message);
-          } else {
-            resolve(userArray);
-          }
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
+      const { isError, message, userArray } = response.data;
+
+      if (isError) {
+        throw message;
+      } else {
+        return userArray;
+      }
+    } catch (err) {
+      throw err;
+    }
   };
 
-  const addUser = user => {
-    return new Promise((resolve, reject) => {
-      let message = validationUtility.validateUser(user);
+  const addUser = async (user) => {
+    const authToken = authorization.getCookie("authToken");
 
-      const authToken = validationUtility.getCookie("authToken");
+    if (!user.status) {
+      user.status = "active";
+    }
 
-      if (message !== undefined) {
-        reject(message);
+    const options = {
+      method: "post",
+      headers: {
+        "Content-Type": "application/json",
+        authorization: `bearer ${authToken}`,
+      },
+      url: "add-user",
+      data: {
+        // Data sent to server
+        name: user.name,
+        email: user.email,
+        password: user.password,
+        status: user.status,
+        lastLogin: user.lastLogin,
+      },
+    };
+
+    try {
+      const response = await axios(options);
+
+      const { isError, message } = response.data;
+
+      if (isError) {
+        throw message;
+      } else {
         return;
       }
-
-      if (!user.status) {
-        user.status = "active";
-      }
-
-      const options = {
-        method: "post",
-        headers: {
-          "Content-Type": "application/json",
-          authorization: `bearer ${authToken}`
-        },
-        url: "add-user",
-        data: {
-          // Data sent to server
-          name: user.name,
-          email: user.email,
-          password: user.password,
-          status: user.status,
-          lastLogin: user.lastLogin
-        }
-      };
-
-      axios(options)
-        .then(response => {
-          let { isError, message } = response.data;
-
-          if (isError) {
-            reject(message);
-          } else {
-            resolve();
-          }
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
+    } catch (err) {
+      throw err;
+    }
   };
 
-  const updateUser = user => {
-    return new Promise((resolve, reject) => {
-      let message = validationUtility.validateUser(user);
+  const updateUser = async (user) => {
+    const authToken = authorization.getCookie("authToken");
 
-      const authToken = validationUtility.getCookie("authToken");
+    const options = {
+      method: "put",
+      headers: {
+        "Content-Type": "application/json",
+        authorization: `bearer ${authToken}`,
+      },
+      url: "update-user",
+      data: {
+        // Data sent to server
+        name: user.name,
+        email: user.email,
+        password: user.password,
+        status: user.status,
+        lastLogin: user.lastLogin,
+      },
+    };
+    try {
+      const response = await axios(options);
 
-      if (message !== undefined) {
-        reject(message);
+      const { isError, message } = response.data;
+
+      if (isError) {
+        throw message;
+      } else {
         return;
       }
-
-      const options = {
-        method: "put",
-        headers: {
-          "Content-Type": "application/json",
-          authorization: `bearer ${authToken}`
-        },
-        url: "update-user",
-        data: {
-          // Data sent to server
-          name: user.name,
-          email: user.email,
-          password: user.password,
-          status: user.status,
-          lastLogin: user.lastLogin
-        }
-      };
-
-      axios(options)
-        .then(response => {
-          let { isError, message } = response.data;
-
-          if (isError) {
-            reject(message);
-          } else {
-            resolve();
-          }
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
+    } catch (err) {
+      throw err;
+    }
   };
 
-  const deleteUser = user => {
-    return new Promise((resolve, reject) => {
-      let message = validationUtility.validateUser(user);
+  const deleteUser = async (user) => {
+    const authToken = authorization.getCookie("authToken");
 
-      const authToken = validationUtility.getCookie("authToken");
+    const options = {
+      method: "delete",
+      headers: {
+        "Content-Type": "application/json",
+        authorization: `bearer ${authToken}`,
+      },
+      url: "delete-user",
+      data: {
+        // Data sent to server
+        email: user.email,
+      },
+    };
 
-      if (message !== undefined) {
-        reject(message);
+    try {
+      const response = await axios(options);
+
+      const { isError, message } = response.data;
+
+      if (isError) {
+        throw message;
+      } else {
         return;
       }
-
-      const options = {
-        method: "delete",
-        headers: {
-          "Content-Type": "application/json",
-          authorization: `bearer ${authToken}`
-        },
-        url: "delete-user",
-        data: {
-          // Data sent to server
-          email: user.email
-        }
-      };
-
-      axios(options)
-        .then(response => {
-          let { isError, message } = response.data;
-
-          if (isError) {
-            reject(message);
-          } else {
-            resolve();
-          }
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
+    } catch (err) {
+      throw err;
+    }
   };
 
   return Object.freeze({
@@ -212,7 +178,7 @@ const UserService = () => {
     findAllUsers,
     addUser,
     updateUser,
-    deleteUser
+    deleteUser,
   });
 };
 

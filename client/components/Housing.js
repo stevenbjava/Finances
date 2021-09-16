@@ -7,32 +7,47 @@ import FormControlLabel from "@material-ui/core/FormControlLabel";
 import FormControl from "@material-ui/core/FormControl";
 import FormLabel from "@material-ui/core/FormLabel";
 import Styles from "../utilities/Styles";
+import useForm from "../hooks/useForm";
+import validateHousing from "../validation/validateHousing";
 
 const Housing = () => {
   const styles = Styles();
 
   const classes = styles.useStyles();
 
+  const initialState = {
+    mortgage: "",
+    homeOwnersInsurance: "",
+    propertyTax: "",
+  };
+
+  const [formFields, setFormFields] = useState(initialState);
+  const [errors, setErrors] = useState({});
+
+  let { handleChange, handleErrors } = useForm(
+    formFields,
+    setFormFields,
+    setErrors,
+    validateHousing
+  );
+
   const [value, setValue] = useState("own");
 
-  const handleChange = (event) => {
-    setValue(event.target.value);
+  const addHandler = () => {
+    handleErrors();
   };
 
-  const addHandler = (event) => {
-    return alert("test");
+  const updateHandler = () => {
+    handleErrors();
   };
 
-  const updateHandler = (event) => {
-    return alert("test");
+  const deleteHandler = () => {
+    handleErrors();
   };
 
-  const deleteHandler = (event) => {
-    return alert("test");
-  };
-
-  const clearHandler = (event) => {
-    return alert("test");
+  const clearHandler = () => {
+    setFormFields(initialState);
+    setErrors({});
   };
 
   return (
@@ -71,28 +86,50 @@ const Housing = () => {
           <div>
             <TextField
               id="mortgage"
+              name="mortgage"
               label="Mortgage"
               type="search"
               variant="outlined"
+              value={formFields.mortgage}
+              onChange={handleChange}
             />
+            {errors.mortgage ? (
+              <div style={{ color: styles.errorColor }}>{errors.mortgage}</div>
+            ) : null}
           </div>
           <br />
           <div>
             <TextField
-              id="home-owners-insurance"
+              id="homeOwnersInsurance"
+              name="homeOwnersInsurance"
               label="Home Owners Insurance"
               type="search"
               variant="outlined"
+              value={formFields.homeOwnersInsurance}
+              onChange={handleChange}
             />
+            {errors.homeOwnersInsurance ? (
+              <p style={{ color: styles.errorColor }}>
+                {errors.homeOwnersInsurance}
+              </p>
+            ) : null}
           </div>
           <br />
           <div>
             <TextField
-              id="property-tax"
+              id="propertyTax"
+              name="propertyTax"
               label="Property Tax"
               type="search"
               variant="outlined"
+              value={formFields.propertyTax}
+              onChange={handleChange}
             />
+            {errors.propertyTax ? (
+              <div style={{ color: styles.errorColor }}>
+                {errors.propertyTax}
+              </div>
+            ) : null}
           </div>
         </div>
       ) : (
@@ -118,6 +155,9 @@ const Housing = () => {
           Clear
         </Button>
       </div>
+      {/*isFetching ? (
+        <p style={{ color: styles.errorColor }}>Fetching data</p>
+      ) : null*/}
     </div>
   );
 };
